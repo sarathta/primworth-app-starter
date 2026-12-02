@@ -1,0 +1,83 @@
+// Same global sheets Digital Apps loads from index.scss, including Crew Planner,
+// which is not imported by its page components.
+@use '../assets/styles/variables/light';
+@use '../assets/styles/variables/dark';
+@use '../assets/styles/variables/page';
+@use '../assets/styles/variables/common';
+@use '../assets/styles/common-styles';
+@use '../assets/styles/header';
+@use '../assets/styles/hierarchy-tree';
+@use '../pages/CrewPlanner/Dashboard/Dashboard.scss';
+@use '../pages/CrewPlanner/MasterData/MasterData.scss';
+@use '../pages/CrewPlanner/Planning/CrewPlanner.scss';
+
+@import 'primeicons/primeicons.css';
+@import 'primeflex/primeflex.css';
+@import 'primereact/resources/themes/lara-light-green/theme.css';
+@import 'primereact/resources/primereact.min.css';
+
+:root {
+  --primary-color: #053769;
+  --primary-color-text: #ffffff;
+  --focus-ring: 0 0 0 0.2rem rgba(5, 55, 105, 0.22);
+  --highlight-bg: #e6eef5;
+  --highlight-text-color: #032445;
+}
+
+.p-datepicker table td > span.p-highlight {
+  color: var(--app-base-900);
+  background: var(--app-border-base-strong);
+  border-color: var(--app-base-500);
+  font-weight: 600;
+}
+
+.p-datepicker table td.p-datepicker-today > span.p-highlight {
+  color: #fff;
+  background: var(--app-base-700);
+  border-color: var(--app-base-800);
+  box-shadow: 0 0 0 2px rgba(5, 55, 105, 0.25);
+}
+
+.p-datepicker:not(.p-disabled) table td > span.p-highlight:not(.p-disabled):hover {
+  color: var(--app-base-900);
+  background: var(--app-base-500);
+  border-color: var(--app-base-600);
+}
+
+.p-datepicker .p-monthpicker .p-monthpicker-month.p-highlight,
+.p-datepicker .p-yearpicker .p-yearpicker-year.p-highlight {
+  color: var(--app-base-900);
+  background: var(--app-border-base-strong);
+  border-color: var(--app-base-500);
+  font-weight: 600;
+}
+
+.p-inputtext:enabled:focus,
+.p-dropdown:not(.p-disabled).p-focus,
+.p-select:not(.p-disabled).p-focus,
+.p-multiselect:not(.p-disabled).p-focus,
+.p-autocomplete .p-inputtext:enabled:focus {
+  border-color: var(--app-base-600);
+  box-shadow: 0 0 0 3px rgba(5, 55, 105, 0.16);
+}
+
+.p-dropdown-panel .p-dropdown-items .p-dropdown-item.p-highlight,
+.p-dropdown-panel .p-dropdown-items .p-dropdown-item.p-highlight.p-focus,
+.p-select-list .p-select-option.p-select-option-selected,
+.p-select-list .p-select-option.p-focus,
+.p-autocomplete-items .p-autocomplete-item.p-highlight,
+.p-multiselect-items .p-multiselect-item.p-highlight,
+.p-listbox .p-listbox-list .p-listbox-item.p-highlight {
+  color: var(--app-base-900);
+  background: var(--app-base-75);
+}
+
+.p-dropdown-panel .p-dropdown-items .p-dropdown-item:not(.p-highlight):not(.p-disabled).p-focus,
+.p-dropdown-panel .p-dropdown-items .p-dropdown-item:not(.p-highlight):not(.p-disabled):hover,
+.p-select-list .p-select-option:not(.p-select-option-selected):not(.p-disabled):hover,
+.p-autocomplete-items .p-autocomplete-item:not(.p-highlight):hover,
+.p-multiselect-items .p-multiselect-item:not(.p-highlight):not(.p-disabled):hover,
+.p-listbox .p-listbox-list .p-listbox-item:not(.p-highlight):not(.p-disabled):hover {
+  color: var(--app-base-900);
+  background: var(--app-base-50);
+}

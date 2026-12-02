@@ -1,0 +1,83 @@
+:root {
+  --app-accent: #053769;
+  --app-header-bg: #ffffff;
+  --app-sidebar-bg: #e6eef5;
+  --app-content-bg: #fbfafa;
+  --app-surface-bg: #f7f7f7;
+  --app-text: #1f2937;
+
+  --app-header-text: #1f2937;
+  --app-header-role-text: #0a4a7a;
+  --app-header-divider: #7d9bb4;
+  --app-header-hover-bg: #e6eef5;
+  --app-header-border: var(--app-accent);
+  --app-sidebar-border: #7d9bb4;
+  --app-menu-hover-bg: #e6eef5;
+  --app-menu-active-bg: #053769;
+  --app-menu-active-text: #ffffff;
+
+  --app-footer-bg: #ffffff;
+  --app-footer-text: #1f2937;
+  --app-footer-border: var(--app-accent);
+
+  --app-table-caption-bg: #e6eef5;
+  --app-table-header-bg: #d3e0ec;
+  --app-table-header-text: #032445;
+  --app-table-border: #7d9bb4;
+  --app-table-row-striped-bg: #f8fafc;
+  --app-table-row-selected-bg: #d3e0ec;
+
+  --body-bg: var(--p-surface-50);
+  --body-text-color: var(--p-surface-900);
+  --card-border: 1px solid var(--border-color);
+  --card-bg: var(--p-surface-0);
+  --border-color: var(--p-surface-200);
+  --text-color: var(--p-surface-700);
+  --overlay-background: #ffffff;
+
+  --app-muted-text: #6b7280;
+  --app-subtle-text: #64748b;
+  --app-border: #e5e7eb;
+  --app-border-strong: #d4dce8;
+  --app-input-border: #d1d5db;
+  --app-input-hover-border: #9ca3af;
+  --app-panel-bg: #ffffff;
+  --app-panel-secondary-bg: #f8fafc;
+  --app-soft-panel-bg:
+    radial-gradient(ellipse 65% 45% at 0% 0%, rgb(5 55 105 / 16%) 0%, transparent 55%),
+    radial-gradient(ellipse 50% 40% at 100% 10%, rgb(13 92 150 / 12%) 0%, transparent 50%),
+    linear-gradient(165deg, #f8fafc 0%, #f1f5f9 45%, #f1f5f9 100%);
+  --app-soft-panel-border: #b7c9d9;
+  --app-row-hover-bg: #fafafa;
+  --app-included-row-bg: #d3e0ec;
+  --app-included-row-hover-bg: #b7c9d9;
+  --app-include-cell-bg: #f4f7f9;
+  --app-chip-selected-bg: #f1f5f9;
+  --app-chip-selected-border: #7d9bb4;
+  --app-chip-hover-border: #7d9bb4;
+  --app-bulk-panel-bg: linear-gradient(135deg, #eef3f8, #f5f8fb);
+  --app-bulk-panel-border: #cfdbe8;
+  --app-stat-card-bg: linear-gradient(135deg, #f1f5fa, #ffffff);
+  --app-stat-highlight-bg: linear-gradient(135deg, #d3e0ec, #e6eef5);
+  --app-stat-highlight-border: #7d9bb4;
+  --app-stat-value-color: #334e68;
+  --app-stat-highlight-value: #0a4a7a;
+  --app-upload-border: #b3c4da;
+  --app-upload-bg: radial-gradient(circle at 50% 30%, rgb(5 55 105 / 6%), transparent 60%),
+    linear-gradient(135deg, #eef3f8, #f1f5f9);
+  --app-warning-bg: #fffbeb;
+  --app-warning-border: #fcd34d;
+  --app-warning-text: #92400e;
+  --app-warning-icon: #d97706;
+  --app-file-badge-bg: linear-gradient(135deg, #d3e0ec, #e6eef5);
+  --app-file-badge-border: #7d9bb4;
+  --app-file-badge-text: #0a4a7a;
+  --app-icon-muted: #cbd5e1;
+  --app-table-head-bg: linear-gradient(180deg, #1a73b0 0%, #0d5c96 45%, #053769 100%);
+  --app-table-head-text: #ffffff;
+  --app-table-include-head-bg: linear-gradient(180deg, #1a73b0 0%, #0d5c96 45%, #053769 100%);
+  --app-table-head-border: rgb(255 255 255 / 28%);
+  --app-table-head-group-bg: linear-gradient(180deg, #053769 0%, #032445 100%);
+  --app-shadow: 0 2px 10px -6px rgb(15 23 42 / 20%);
+  --app-table-shadow: 0 1px 3px rgb(15 23 42 / 6%);
+}

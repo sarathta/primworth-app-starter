@@ -1,0 +1,41 @@
+{
+  "$comment": "Describes this application to the platform. integrate.ps1 reads it; the dev shell reads it for routes and menu.",
+  "key": "__key__",
+  "name": "__Name__",
+  "codeName": "__Pascal__",
+  "shortName": "__Short__",
+  "scope": "__Scope__",
+  "tablePrefix": "__prefix__",
+  "provisionerKey": "__key__",
+  "icon": "apps",
+  "permissionCode": "__PERM__L",
+  "permissions": [
+    ["__PERM__L", "__Name__"],
+    ["__PERM__M", "__Name__ | Masters"],
+    ["__PERM__C", "__Name__ | Masters | Create Record"],
+    ["__PERM__E", "__Name__ | Masters | Edit Record"],
+    ["__PERM__R", "__Name__ | Masters | Delete Record"]
+  ],
+  "backend": {
+    "project": "Apps.__Pascal__",
+    "folder": "__Pascal__",
+    "provisionerType": "Primworth_API.Repository.__Pascal__.__Short__Provisioner",
+    "services": [
+      ["Primworth_API.Repository.__Pascal__.I__Short__SchemaContext", "Primworth_API.Repository.__Pascal__.__Short__SchemaContext"],
+      ["I__Short__ItemRepository", "Primworth_API.Repository.__Pascal__.__Short__ItemRepository"]
+    ]
+  },
+  "frontend": {
+    "folder": "__kebab__",
+    "routeBase": "/__kebab__",
+    "root": "__Short__Root",
+    "routes": [
+      { "path": "", "component": "ItemsPage" }
+    ],
+    "serviceFile": "__camel__.ts",
+    "typesFile": "__camel__.ts",
+    "nav": [
+      { "label": "Items", "route_path": "/__kebab__", "icon": "list", "permission_code": "__PERM__M" }
+    ]
+  }
+}

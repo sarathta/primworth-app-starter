@@ -1,0 +1,26 @@
+{
+  "$comment": "KMS module copied from Digital Apps. Routes match the original URLs.",
+  "key": "kms",
+  "name": "KMS",
+  "scope": "Project",
+  "icon": "folder",
+  "permissionCode": "KMS",
+  "frontend": {
+    "folder": "KMS",
+    "routeBase": "/kms",
+    "root": "KmsRoot",
+    "mount": "flat",
+    "routes": [
+      { "path": "kmsDocupload", "component": "DocumentUpload/DocumentUpload" },
+      { "path": "kmsDocview", "component": "DocumentView/DocumentView" },
+      { "path": "kmsMasterdata", "component": "MasterData/MasterData" },
+      { "path": "kmsBackup", "component": "Backup/DatabaseBackup" }
+    ],
+    "nav": [
+      { "label": "Document Upload", "route_path": "/kmsDocupload", "icon": "upload", "permission_code": "KMS" },
+      { "label": "Document View", "route_path": "/kmsDocview", "icon": "visibility", "permission_code": "KMS" },
+      { "label": "Masterdata", "route_path": "/kmsMasterdata", "icon": "database", "permission_code": "KMS" },
+      { "label": "DB Backup", "route_path": "/kmsBackup", "icon": "dns", "permission_code": "KMS" }
+    ]
+  }
+}

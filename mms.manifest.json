@@ -1,0 +1,38 @@
+{
+  "$comment": "MMS module copied from Digital Apps. The dev shell reads this for the sidebar group and routes. Route paths match the Digital Apps URLs.",
+  "key": "mms",
+  "name": "MMS",
+  "codeName": "Mms",
+  "shortName": "Mms",
+  "scope": "Project",
+  "tablePrefix": "mms_",
+  "icon": "build",
+  "permissionCode": "MMS",
+  "permissions": [
+    ["MMS", "MMS"]
+  ],
+  "frontend": {
+    "folder": "MMS",
+    "routeBase": "/mms",
+    "root": "MmsRoot",
+    "mount": "flat",
+    "routes": [
+      { "path": "mms/global-masters", "component": "GlobalMasters/GlobalMasters" },
+      { "path": "mms/configurations", "component": "Configurations/Configurations" },
+      { "path": "mmsEquipment", "component": "Equipment/Equipment" },
+      { "path": "mmsPmSchedule", "component": "PMSchedule/PMSchedule" },
+      { "path": "mmsPmExecution", "component": "PMWork/PMWork" },
+      { "path": "mmsBreakdown", "component": "Breakdown/Breakdown" }
+    ],
+    "serviceFile": "mmsService.ts",
+    "typesFile": "mms.types.ts",
+    "nav": [
+      { "label": "Global Masters", "route_path": "/mms/global-masters", "icon": "database", "permission_code": "MMS" },
+      { "label": "Configurations", "route_path": "/mms/configurations", "icon": "tune", "permission_code": "MMS" },
+      { "label": "Equipment", "route_path": "/mmsEquipment", "icon": "precision_manufacturing", "permission_code": "MMS" },
+      { "label": "PM Schedule", "route_path": "/mmsPmSchedule", "icon": "calendar_month", "permission_code": "MMS" },
+      { "label": "PM Execution", "route_path": "/mmsPmExecution", "icon": "play_circle", "permission_code": "MMS" },
+      { "label": "Breakdown Logs", "route_path": "/mmsBreakdown", "icon": "report", "permission_code": "MMS" }
+    ]
+  }
+}

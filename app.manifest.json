@@ -1,0 +1,45 @@
+{
+  "$comment": "The one file that describes this application to the platform. integrate.ps1 reads it; the dev shell reads it for routes and menu.",
+  "key": "raw_material_planner",
+  "name": "Raw Material Planner",
+  "codeName": "RawMaterialPlanner",
+  "shortName": "Rmp",
+  "scope": "Project",
+  "tablePrefix": "rmp_",
+  "provisionerKey": "raw_material_planner",
+  "icon": "calendar_today",
+  "permissionCode": "RMPL",
+  "permissions": [
+    ["RMPL", "Raw Material Planner"],
+    ["RMPM", "Raw Material Planner | Masters"],
+    ["RMPC", "Raw Material Planner | Masters | Create Record"],
+    ["RMPE", "Raw Material Planner | Masters | Edit Record"],
+    ["RMPR", "Raw Material Planner | Masters | Delete Record"],
+    ["RMPP", "Raw Material Planner | Planning"],
+    ["RMPA", "Raw Material Planner | Planning | Approve Plan"]
+  ],
+  "backend": {
+    "project": "Apps.RawMaterialPlanner",
+    "folder": "RawMaterialPlanner",
+    "provisionerType": "Primworth_API.Repository.RawMaterialPlanner.RmpProvisioner",
+    "services": [
+      ["Primworth_API.Repository.RawMaterialPlanner.IRmpSchemaContext", "Primworth_API.Repository.RawMaterialPlanner.RmpSchemaContext"],
+      ["IRmpRawMaterialRepository", "Primworth_API.Repository.RawMaterialPlanner.RmpRawMaterialRepository"]
+    ]
+  },
+  "frontend": {
+    "folder": "raw-material-planner",
+    "routeBase": "/raw-material-planner",
+    "root": "RmpRoot",
+    "routes": [
+      { "path": "", "component": "RawMaterialsPage" }
+    ],
+    "serviceFile": "rawMaterialPlanner.ts",
+    "typesFile": "rawMaterialPlanner.ts",
+    "nav": [
+      { "label": "Raw Materials",   "route_path": "/raw-material-planner",          "icon": "inventory_2", "permission_code": "RMPM" },
+      { "label": "Grade Chemistry", "route_path": "/raw-material-planner/grades",   "icon": "science",     "permission_code": "RMPM" },
+      { "label": "Charge Planning", "route_path": "/raw-material-planner/planning", "icon": "calculate",   "permission_code": "RMPP" }
+    ]
+  }
+}

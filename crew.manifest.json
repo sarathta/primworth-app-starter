@@ -1,0 +1,24 @@
+{
+  "$comment": "Crew Planner module copied from Digital Apps. Routes match the original URLs.",
+  "key": "crew_planner",
+  "name": "Crew Planner",
+  "scope": "Project",
+  "icon": "groups",
+  "permissionCode": "CREW",
+  "frontend": {
+    "folder": "CrewPlanner",
+    "routeBase": "/crewplanning",
+    "root": "CrewRoot",
+    "mount": "flat",
+    "routes": [
+      { "path": "crewplanning/crew-planner", "component": "Planning/CrewPlanner" },
+      { "path": "crewplanning/dashboard", "component": "Dashboard/Dashboard" },
+      { "path": "crewplanning/masterdata", "component": "MasterData/MasterData" }
+    ],
+    "nav": [
+      { "label": "Planner", "route_path": "/crewplanning/crew-planner", "icon": "calendar_add_on", "permission_code": "CREW" },
+      { "label": "Dashboard", "route_path": "/crewplanning/dashboard", "icon": "bar_chart", "permission_code": "CREW" },
+      { "label": "Masterdata", "route_path": "/crewplanning/masterdata", "icon": "settings", "permission_code": "CREW" }
+    ]
+  }
+}

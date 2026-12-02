@@ -1,0 +1,51 @@
+.documents-list {
+    .p-tree {
+        p-iconfield.p-iconfield.p-iconfield-left {
+            margin-bottom: 0.5rem;
+        }
+    }
+}
+
+.document-management {
+    .div_visibility button.p-button {
+        padding: 3px;
+        font-size: 10px;
+        width: 5rem;
+    }
+
+    .p-stepper {
+        .p-fileupload-header {
+            padding-bottom: 0px !important;
+        }
+    }
+    .p-dialog-content {
+        .p-steppanel-content {
+            p-fileupload {
+                width: 100%;
+            }
+        }
+    }
+}
+
+.documentMapping {
+    p-column-filter .p-datatable-filter {
+        .p-treeselect-label {
+            display: block !important;
+            width: 10rem !important;
+            min-width: 0 !important;
+            overflow: hidden !important;
+            white-space: nowrap !important;
+            text-overflow: ellipsis !important;
+        }
+    }
+}
+
+.document-view {
+    .p-datatable.p-datatable-sm .p-datatable-tbody > tr > td {
+        border-left: 3px solid transparent !important;
+    }
+    .p-datatable.p-datatable-sm .p-datatable-tbody > tr.p-datatable-row-selected > td {
+        border-left: 5px solid var(--p-primary-500) !important;
+        border-radius: 5px;
+    }
+}

@@ -1,0 +1,30 @@
+{
+  "$comment": "MA (Maintenance Assist) module copied from Digital Apps. Routes match the original URLs.",
+  "key": "ma",
+  "name": "Maintenance Assist",
+  "codeName": "Ma",
+  "shortName": "MA",
+  "scope": "Project",
+  "tablePrefix": "ima_",
+  "icon": "build_circle",
+  "permissionCode": "MA",
+  "permissions": [
+    ["MA", "MA"]
+  ],
+  "frontend": {
+    "folder": "MA",
+    "routeBase": "/ma",
+    "root": "MaRoot",
+    "mount": "flat",
+    "routes": [
+      { "path": "ma/repository-builder", "component": "RepositoryBuilder/RepositoryBuilder" },
+      { "path": "ma/chatbot", "component": "Chatbot/Chatbot" }
+    ],
+    "serviceFile": "maService.ts",
+    "typesFile": "ma.types.ts",
+    "nav": [
+      { "label": "Repository Builder", "route_path": "/ma/repository-builder", "icon": "account_tree", "permission_code": "MA" },
+      { "label": "Assistant", "route_path": "/ma/chatbot", "icon": "chat", "permission_code": "MA" }
+    ]
+  }
+}

@@ -1,0 +1,145 @@
+$app-header-height: 50px;
+$app-font-family:
+  -apple-system,
+  BlinkMacSystemFont,
+  Segoe UI,
+  Roboto,
+  Helvetica,
+  Arial,
+  sans-serif,
+  Apple Color Emoji,
+  Segoe UI Emoji,
+  Segoe UI Symbol;
+$app-sidebar-width: 15rem;
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: $app-font-family;
+  background: var(--app-content-bg);
+  color: var(--app-text);
+}
+
+html {
+  font-size: 14px;
+}
+
+.card {
+  background: var(--card-bg);
+  border: var(--card-border);
+  padding: 1rem;
+  border-radius: 10px;
+  margin-bottom: 1rem;
+}
+
+// PrimeNG p-table shared styles (use class="p-table-striped p-table-small" on p-table)
+.p-datatable {
+  &.p-table-striped {
+    .p-datatable-tbody > tr:nth-child(even) {
+      background: var(--app-table-row-striped-bg);
+
+      > td {
+        background: var(--app-table-row-striped-bg);
+      }
+    }
+  }
+
+  &.p-table-small {
+    .p-datatable-header {
+      padding: 0.5rem 1rem;
+    }
+
+    .p-datatable-thead > tr > th,
+    .p-datatable-tbody > tr > td,
+    .p-datatable-tfoot > tr > td {
+      padding: 0.5rem 0.75rem;
+      font-size: 0.875rem;
+    }
+  }
+}
+
+.p-datatable-header {
+  background: var(--app-table-caption-bg) !important;
+  color: var(--app-table-header-text);
+  border-bottom: 1px solid var(--app-table-border);
+}
+
+.p-datatable-thead > tr > th {
+  background: var(--app-table-header-bg) !important;
+  color: var(--app-table-header-text) !important;
+  font-weight: 600;
+  border-color: var(--app-table-border) !important;
+}
+
+.p-datatable-tbody > tr.p-datatable-row-selected > td {
+  background: var(--app-table-row-selected-bg) !important;
+  color: var(--app-text) !important;
+}
+
+/* Green filled buttons */
+.p-button:not(.p-button-outlined):not(.p-button-text):not(.p-button-link):not(.p-button-secondary):not(.p-button-contrast):not(.p-button-danger):not(.p-button-warn):not(.p-button-help):not(.p-button-info):not(.toolbar-config-btn),
+.p-button.p-button-success:not(.p-button-outlined):not(.p-button-text):not(.p-button-link),
+.action-button.p-button {
+  background: var(--app-base-gradient) !important;
+  border-color: var(--app-base-800) !important;
+  color: var(--app-on-brand) !important;
+}
+
+.p-button:not(.p-button-outlined):not(.p-button-text):not(.p-button-link):not(.p-button-secondary):not(.p-button-contrast):not(.p-button-danger):not(.p-button-warn):not(.p-button-help):not(.p-button-info):not(.toolbar-config-btn):not(:disabled):hover,
+.p-button.p-button-success:not(.p-button-outlined):not(.p-button-text):not(.p-button-link):not(:disabled):hover,
+.action-button.p-button:not(:disabled):hover {
+  background: var(--app-base-hover-gradient) !important;
+  border-color: var(--app-base-900) !important;
+  color: var(--app-on-brand) !important;
+}
+
+.p-button.p-button-outlined.p-button-success,
+.p-button.p-button-outlined:not(.p-button-secondary):not(.p-button-contrast):not(.p-button-danger):not(.p-button-warn):not(.p-button-help):not(.p-button-info) {
+  background: transparent !important;
+  border-color: var(--app-base-600) !important;
+  color: var(--app-base-800) !important;
+}
+
+.p-button.p-button-outlined.p-button-success:not(:disabled):hover,
+.p-button.p-button-outlined:not(.p-button-secondary):not(.p-button-contrast):not(.p-button-danger):not(.p-button-warn):not(.p-button-help):not(.p-button-info):not(:disabled):hover {
+  background: var(--app-base-75) !important;
+  border-color: var(--app-base-700) !important;
+  color: var(--app-base-900) !important;
+}
+
+/* Save / Load on brand toolbar — white background only */
+.toolbar-config-btn.p-button {
+  background: var(--app-surface) !important;
+  background-image: none !important;
+  border-color: var(--app-surface) !important;
+  color: var(--app-base-800) !important;
+  box-shadow: none !important;
+}
+
+.toolbar-config-btn.p-button:not(:disabled):hover {
+  background: var(--app-base-75) !important;
+  background-image: none !important;
+  border-color: var(--app-border-base) !important;
+  color: var(--app-base-900) !important;
+}
+
+.p-treetable-header {
+  background: var(--app-table-caption-bg) !important;
+  color: var(--app-table-header-text);
+  border-bottom: 1px solid var(--app-table-border);
+}
+
+.p-treetable-thead > tr > th {
+  background: var(--app-table-header-bg) !important;
+  color: var(--app-table-header-text) !important;
+  font-weight: 600;
+  border-color: var(--app-table-border) !important;
+}
+
+.p-treetable-tbody > tr.p-datatable-row-selected > td {
+  background: var(--app-table-row-selected-bg) !important;
+}
