@@ -1,0 +1,40 @@
+{
+  "$comment": "Order Management. The dev shell reads this for the left-menu group and routes.",
+  "key": "order_management",
+  "name": "Order Management",
+  "codeName": "OrderManagement",
+  "shortName": "Om",
+  "scope": "Project",
+  "tablePrefix": "om_",
+  "provisionerKey": "order_management",
+  "icon": "receipt_long",
+  "permissionCode": "ORDL",
+  "permissions": [
+    ["ORDL", "Order Management"],
+    ["ORDM", "Order Management | Orders"],
+    ["ORDC", "Order Management | Orders | Create Record"],
+    ["ORDE", "Order Management | Orders | Edit Record"],
+    ["ORDR", "Order Management | Orders | Delete Record"]
+  ],
+  "backend": {
+    "project": "Apps.OrderManagement",
+    "folder": "OrderManagement",
+    "provisionerType": "Primworth_API.Repository.OrderManagement.OmProvisioner",
+    "services": []
+  },
+  "frontend": {
+    "folder": "order-management",
+    "routeBase": "/order-management",
+    "root": "OmRoot",
+    "routes": [
+      { "path": "", "component": "OrdersPage" },
+      { "path": "production-orders", "component": "ProductionOrdersPage" },
+      { "path": "masters", "component": "MastersPage" }
+    ],
+    "nav": [
+      { "label": "Masters", "route_path": "/order-management/masters", "icon": "dataset", "permission_code": "ORDM" },
+      { "label": "Sales orders", "route_path": "/order-management", "icon": "list_alt", "permission_code": "ORDM" },
+      { "label": "Production orders", "route_path": "/order-management/production-orders", "icon": "precision_manufacturing", "permission_code": "ORDM" }
+    ]
+  }
+}

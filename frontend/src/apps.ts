@@ -8,6 +8,7 @@ import mmsManifest from '../../mms.manifest.json';
 import kmsManifest from '../../kms.manifest.json';
 import crewManifest from '../../crew.manifest.json';
 import maManifest from '../../ma.manifest.json';
+import orderManifest from '../../order.manifest.json';
 
 export interface AppNavItem {
   label: string;
@@ -55,4 +56,5 @@ export const apps: AppManifest[] = [
   kmsManifest as AppManifest,
   crewManifest as AppManifest,
   maManifest as AppManifest,
+  orderManifest as AppManifest,
 ];

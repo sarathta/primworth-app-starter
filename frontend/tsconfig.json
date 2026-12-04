@@ -13,5 +13,5 @@
     "types": ["vite/client"],
     "paths": { "@/*": ["./src/*"] }
   },
-  "include": ["src", "vite.config.ts", "../app.manifest.json", "../mms.manifest.json", "../kms.manifest.json", "../crew.manifest.json", "../ma.manifest.json"]
+  "include": ["src", "vite.config.ts", "../app.manifest.json", "../mms.manifest.json", "../kms.manifest.json", "../crew.manifest.json", "../ma.manifest.json", "../order.manifest.json"]
 }

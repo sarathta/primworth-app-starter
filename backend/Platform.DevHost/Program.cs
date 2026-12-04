@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.IdentityModel.Tokens;
 using NewFramework_Api;
 using Platform.DevHost;
+using Primworth_API.OrderManagement;
 using Primworth_API.IRepository;
 using Primworth_API.Repository;
 
@@ -27,6 +28,7 @@ builder.Services.AddScoped<ISchemaResolverService, DevSchemaResolverService>();
 builder.Services.AddScoped<DevProvisioningService>();
 builder.Services.AddHttpClient();
 builder.Services.AddDigitalApps(builder.Configuration);
+builder.Services.AddOrderManagement(builder.Configuration);
 
 // ── the applications: discovered from the referenced Apps.* projects ────────────────────────
 var appAssemblies = AppDiscovery.LoadAppAssemblies();
@@ -67,6 +69,7 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
+await app.Services.MigrateOrderManagementAsync();
 
 app.UseDeveloperExceptionPage();
 app.UseSwagger();

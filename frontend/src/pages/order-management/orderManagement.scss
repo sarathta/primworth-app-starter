@@ -1,0 +1,189 @@
+.order-management-root {
+  height: 100%;
+  min-height: 0;
+}
+
+.order-table-page {
+  display: flex;
+  flex-direction: column;
+  height: var(--content-height);
+  min-height: 0;
+  gap: 0.55rem;
+}
+
+.order-table-intro {
+  margin: 0;
+  color: var(--app-text-muted);
+  font-size: 0.9rem;
+  flex-shrink: 0;
+}
+
+.order-table-alert {
+  margin: 0;
+  color: var(--error, #b91c1c);
+  font-size: 0.875rem;
+  flex-shrink: 0;
+}
+
+.order-management-root .order-table-block {
+  width: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  flex: 1 1 auto;
+}
+
+.order-management-root .panel-header {
+  margin-bottom: 0;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid var(--app-border-base-strong);
+  border-bottom: 0;
+  border-radius: 0.65rem 0.65rem 0 0;
+  box-shadow: none;
+  min-height: 2.25rem;
+}
+
+.order-management-root .panel-title {
+  flex: 1;
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+
+.order-management-root .panel-header__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.order-management-root .panel-header__actions .p-button {
+  background: #fff !important;
+  border-color: #fff !important;
+  color: var(--app-base-700) !important;
+}
+
+.order-management-root .panel-header__actions .p-button:hover {
+  background: var(--app-base-50) !important;
+}
+
+.order-management-root .panel-header__actions .p-button.p-button-icon-only {
+  width: 2.25rem;
+  min-width: 2.25rem;
+  padding: 0;
+}
+
+.order-header-select {
+  height: 2.25rem;
+  min-width: 9.5rem;
+  border: 1px solid #fff;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: var(--app-base-700);
+  padding: 0 0.65rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.order-management-root .panel-table-wrap {
+  border: 1px solid var(--app-border-base-strong);
+  border-top: 0;
+  border-radius: 0 0 0.75rem 0.75rem;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+}
+
+.order-management-root .compact-table.master-data-table {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+
+  .p-datatable-wrapper {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+  }
+
+  .p-datatable-thead > tr > th {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 0.4rem 0.5rem;
+    line-height: 1.2;
+  }
+
+  .p-datatable-tbody > tr > td {
+    font-size: 0.78rem;
+    padding: 0.35rem 0.5rem;
+    line-height: 1.3;
+  }
+
+  .col-index {
+    width: 3rem;
+    min-width: 3rem;
+    color: var(--app-text-muted);
+    font-weight: 600;
+  }
+
+  .col-actions {
+    width: 5.5rem;
+    min-width: 5.5rem;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .p-paginator {
+    flex-shrink: 0;
+    border-top: 1px solid var(--app-border-muted);
+    padding: 0.35rem 0.5rem;
+    background: #fff;
+    justify-content: center;
+  }
+
+  .p-paginator-current {
+    margin-right: auto;
+    color: var(--app-text-muted);
+    font-size: 0.875rem;
+  }
+
+  .p-paginator-rpp-options {
+    margin-left: auto;
+  }
+}
+
+.order-dialog.app-dialog {
+  width: 34rem;
+  max-width: 96vw;
+
+  .p-dialog-content {
+    overflow: auto;
+    max-height: min(70vh, 40rem);
+  }
+
+  .dialog-form label > span {
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-size: 0.78rem;
+  }
+
+  .p-inputnumber,
+  .p-dropdown,
+  .p-inputtext {
+    width: 100%;
+  }
+
+  .dialog-error {
+    margin: 0 0 0.75rem;
+  }
+}
+
+.order-management-root .table-note {
+  margin: 0.45rem 0 0;
+  font-size: 0.8125rem;
+  color: var(--app-text-muted);
+  flex-shrink: 0;
+}
