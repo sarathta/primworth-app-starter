@@ -181,6 +181,45 @@
   }
 }
 
+.rolling-orders {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.35rem 0.75rem 0.6rem 2.5rem;
+  font-size: 0.78rem;
+}
+
+.rolling-orders__row {
+  display: grid;
+  grid-template-columns: 10rem 10rem 6rem 8rem;
+  gap: 0.75rem;
+}
+
+.rolling-orders__head {
+  font-weight: 600;
+}
+
+.rolling-orders__empty {
+  margin: 0.25rem 0 0.4rem 2.5rem;
+  font-size: 0.78rem;
+}
+
+.rule-editor-page .order-table-block {
+  min-height: 0;
+}
+
+.rule-editor-canvas {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+  background: #fff;
+  overflow: hidden;
+}
+
+.rule-editor-canvas > * {
+  height: 100%;
+  min-height: 0;
+}
+
 .order-management-root .table-note {
   margin: 0.45rem 0 0;
   font-size: 0.8125rem;

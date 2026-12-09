@@ -2,17 +2,20 @@ using System.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using Primworth_API.OrderManagement.Data;
+using Primworth_API.OrderManagement.Rolling;
 
 namespace Primworth_API.OrderManagement;
 
 public sealed class SalesOrderIntakeService
 {
     private readonly OrderManagementDbContext _db;
+    private readonly IRollingScheduleEngine _rolling;
     private readonly ILogger<SalesOrderIntakeService> _logger;
 
-    public SalesOrderIntakeService(OrderManagementDbContext db, ILogger<SalesOrderIntakeService> logger)
+    public SalesOrderIntakeService(OrderManagementDbContext db, IRollingScheduleEngine rolling, ILogger<SalesOrderIntakeService> logger)
     {
         _db = db;
+        _rolling = rolling;
         _logger = logger;
     }
 
@@ -77,16 +80,28 @@ public sealed class SalesOrderIntakeService
             if (production == null) return Fail(row, "No Planning production order exists for this sales order line.");
             if (production.Status > (int)ProductionOrderStatus.Planning)
                 return Fail(row, "status is past Planning");
+            await _rolling.Unassign(production.Id, cancellationToken);
             _db.ProductionOrders.Remove(production);
             await _db.SaveChangesAsync(cancellationToken);
             await tx.CommitAsync(cancellationToken);
             return Ok(row, production.ProductionOrderNo, "Production order deleted.");
         }
+        var previousTonnage = 0m;
+        var previousBillets = 0;
         if (flag == "M")
         {
             if (production == null) return Fail(row, "No Planning production order exists for this sales order line.");
             if (production.Status != (int)ProductionOrderStatus.Planning)
                 return Fail(row, "status is past Planning");
+            previousTonnage = production.PlannedTonnage;
+            previousBillets = production.PlannedBilletCount ?? 0;
+            var requestedNo = Blank(row.ProductionOrderNo);
+            if (requestedNo != null && !string.Equals(requestedNo, production.ProductionOrderNo, StringComparison.Ordinal))
+            {
+                if (await _db.ProductionOrders.AnyAsync(p => p.ProductionOrderNo == requestedNo && p.Id != production.Id, cancellationToken))
+                    return Fail(row, "PO number is already used.");
+                production.ProductionOrderNo = requestedNo;
+            }
         }
 
         await EnsureMastersAsync(row, cancellationToken);
@@ -97,9 +112,12 @@ public sealed class SalesOrderIntakeService
         if (flag == "C")
         {
             await _db.Database.ExecuteSqlInterpolatedAsync($"SELECT pg_advisory_xact_lock({804201L})", cancellationToken);
+            var requestedNo = Blank(row.ProductionOrderNo);
+            if (requestedNo != null && await _db.ProductionOrders.AnyAsync(p => p.ProductionOrderNo == requestedNo, cancellationToken))
+                return Fail(row, "PO number is already used.");
             production = new ProductionOrder
             {
-                ProductionOrderNo = await NextProductionOrderNoAsync(cancellationToken),
+                ProductionOrderNo = requestedNo ?? await NextProductionOrderNoAsync(cancellationToken),
                 SequenceNumber = await NextSequenceAsync(cancellationToken),
                 Status = (int)ProductionOrderStatus.Planning,
                 SalesOrderLine = line,
@@ -108,6 +126,7 @@ public sealed class SalesOrderIntakeService
         }
         CopyPlanning(production!, row, resolved, quantities);
         await _db.SaveChangesAsync(cancellationToken);
+        await _rolling.Assign(production!.Id, previousTonnage, previousBillets, allowCreate: flag == "C", cancellationToken);
         await tx.CommitAsync(cancellationToken);
         return Ok(row, production!.ProductionOrderNo, flag == "C" ? "Production order created." : "Production order updated.");
     }
@@ -155,8 +174,8 @@ public sealed class SalesOrderIntakeService
     {
         var row = new SalesOrderRow
         {
-            SalesOrderNo = production.So,
-            LineItemNo = production.LineItemNo,
+            SalesOrderNo = string.IsNullOrWhiteSpace(update.SalesOrderNo) ? production.So : update.SalesOrderNo.Trim(),
+            LineItemNo = update.LineItemNo ?? production.LineItemNo,
             Tons = update.PlannedTonnage,
             MaterialCode = update.MaterialCode,
             Family = update.Family,

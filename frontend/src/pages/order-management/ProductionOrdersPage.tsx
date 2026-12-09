@@ -4,8 +4,9 @@ import { Column } from 'primereact/column';
 import { ConfirmDialog, confirmDialog } from 'primereact/confirmdialog';
 import { DataTable } from 'primereact/datatable';
 import { Dialog } from 'primereact/dialog';
-import { NumberField, TextChoice, TextField } from './OrderFields';
+import { ActionChoice, NumberField, TextChoice, TextField } from './OrderFields';
 import {
+  createProductionOrder,
   deleteProductionOrder,
   EMPTY_LOOKUPS,
   getOrderLookups,
@@ -22,6 +23,68 @@ const TABLE_ROW_OPTIONS = [12, 25, 50, 100];
 const PAGINATOR = 'CurrentPageReport FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink RowsPerPageDropdown';
 const STATUSES = ['', 'Planning', 'Initial', 'Schedule', 'InProgress', 'Finish', 'Reject', 'Cobble'];
 
+interface ScheduleDraft {
+  id: number | null;
+  productionOrderNo: string;
+  salesOrderNo: string;
+  lineItemNo: number;
+  customer: string;
+  family: string;
+  grade: string;
+  size: string;
+  tons: number;
+  cutLength: number;
+  materialCode: string;
+  wpm: number | null;
+  rollMode: string;
+  billetCode: string;
+  standard: string;
+  specialInstruction: string;
+  actionFlag: 'C' | 'M' | 'D';
+}
+
+function draftFrom(row: ProductionOrder): ScheduleDraft {
+  return {
+    id: row.id,
+    productionOrderNo: row.productionOrderNo,
+    salesOrderNo: row.so,
+    lineItemNo: row.lineItemNo,
+    customer: row.customer ?? '',
+    family: row.family,
+    grade: row.productGrade ?? '',
+    size: row.size,
+    tons: row.plannedTonnage,
+    cutLength: row.cutLength,
+    materialCode: row.materialCode ?? '',
+    wpm: row.wpm,
+    rollMode: row.rollMode ?? '',
+    billetCode: row.billetCode ?? '',
+    standard: row.standard ?? '',
+    specialInstruction: row.specialInstruction ?? '',
+    actionFlag: 'M',
+  };
+}
+
+const BLANK: ScheduleDraft = {
+  id: null,
+  productionOrderNo: '',
+  salesOrderNo: '',
+  lineItemNo: 10,
+  customer: '',
+  family: '',
+  grade: '',
+  size: '',
+  tons: 0,
+  cutLength: 0,
+  materialCode: '',
+  wpm: null,
+  rollMode: '',
+  billetCode: '',
+  standard: '',
+  specialInstruction: '',
+  actionFlag: 'C',
+};
+
 export default function ProductionOrdersPage() {
   const [rows, setRows] = useState<ProductionOrder[]>([]);
   const [status, setStatus] = useState('Planning');
@@ -30,7 +93,9 @@ export default function ProductionOrdersPage() {
   const [tableRows, setTableRows] = useState(TABLE_ROWS);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [editing, setEditing] = useState<ProductionOrder | null>(null);
+  const [dialogError, setDialogError] = useState('');
+  const [selected, setSelected] = useState<ProductionOrder | null>(null);
+  const [draft, setDraft] = useState<ScheduleDraft | null>(null);
   const [saving, setSaving] = useState(false);
   const [lookups, setLookups] = useState<OrderLookups>(EMPTY_LOOKUPS);
 
@@ -57,44 +122,78 @@ export default function ProductionOrdersPage() {
   useEffect(() => { void load(); }, [load]);
 
   useEffect(() => {
-    if (!editing) return;
+    if (!draft) return;
     void getOrderLookups().then(setLookups).catch(() => setLookups(EMPTY_LOOKUPS));
-  }, [editing]);
+  }, [draft]);
 
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase();
     if (!term) return rows;
-    return rows.filter(row => [row.sequenceNumber, row.status, row.productionOrderNo, row.plannedTonnage, row.so, row.lineItemNo, row.materialCode, row.family, row.wpm, row.rollMode, row.size, row.productGrade, row.cutLength, row.billetType, row.billetDescription, row.standard, row.specialInstruction]
+    return rows.filter(row => [row.sequenceNumber, row.rollingScheduleSequence, row.status, row.productionOrderNo, row.plannedTonnage, row.so, row.lineItemNo, row.materialCode, row.family, row.wpm, row.rollMode, row.size, row.productGrade, row.cutLength, row.billetType, row.billetDescription, row.standard, row.specialInstruction]
       .some(value => value != null && String(value).toLowerCase().includes(term)));
   }, [rows, search]);
 
+  function openAdd() {
+    setDialogError('');
+    setDraft({ ...BLANK });
+  }
+
   async function save(event: FormEvent) {
     event.preventDefault();
-    if (!editing) return;
-    if (!editing.family.trim()) { setError('Family is required.'); return; }
-    if (!editing.size.trim()) { setError('Size is required.'); return; }
-    if (!(Number(editing.cutLength) > 0)) { setError('Cut length is required.'); return; }
+    if (!draft) return;
+    if ((draft.id != null || draft.actionFlag === 'C') && !draft.productionOrderNo.trim()) { setDialogError('PO number is required.'); return; }
+    if (!draft.salesOrderNo.trim()) { setDialogError('Sales order is required.'); return; }
+    if (!draft.family.trim()) { setDialogError('Family is required.'); return; }
+    if (!draft.size.trim()) { setDialogError('Size is required.'); return; }
+    if (!(Number(draft.cutLength) > 0)) { setDialogError('Cut length is required.'); return; }
     setSaving(true);
-    setError('');
-    const body: ProductionOrderUpdate = {
-      plannedTonnage: Number(editing.plannedTonnage),
-      family: editing.family,
-      size: editing.size,
-      cutLength: Number(editing.cutLength),
-      materialCode: editing.materialCode,
-      productGrade: editing.productGrade,
-      wpm: editing.wpm,
-      rollMode: editing.rollMode,
-      standard: editing.standard,
-      specialInstruction: editing.specialInstruction,
-      billetCode: editing.billetCode,
-    };
+    setDialogError('');
     try {
-      await updateProductionOrder(editing.id, body);
-      setEditing(null);
+      if (draft.id == null) {
+        const result = await createProductionOrder({
+          productionOrderNo: draft.productionOrderNo.trim(),
+          salesOrderNo: draft.salesOrderNo.trim(),
+          lineItemNo: Number(draft.lineItemNo),
+          customer: draft.customer,
+          family: draft.family,
+          grade: draft.grade,
+          size: draft.size,
+          tons: Number(draft.tons),
+          cutLength: Number(draft.cutLength),
+          materialCode: draft.materialCode,
+          wpm: draft.wpm,
+          rollMode: draft.rollMode,
+          billetCode: draft.billetCode,
+          standard: draft.standard,
+          specialInstruction: draft.specialInstruction,
+          actionFlag: draft.actionFlag,
+        });
+        if (!result.success) { setDialogError(result.message); return; }
+      } else {
+        const body: ProductionOrderUpdate = {
+          productionOrderNo: draft.productionOrderNo.trim(),
+          salesOrderNo: draft.salesOrderNo.trim(),
+          lineItemNo: Number(draft.lineItemNo),
+          customer: draft.customer,
+          plannedTonnage: Number(draft.tons),
+          family: draft.family,
+          size: draft.size,
+          cutLength: Number(draft.cutLength),
+          materialCode: draft.materialCode,
+          productGrade: draft.grade,
+          wpm: draft.wpm,
+          rollMode: draft.rollMode,
+          standard: draft.standard,
+          specialInstruction: draft.specialInstruction,
+          billetCode: draft.billetCode,
+        };
+        await updateProductionOrder(draft.id, body);
+      }
+      setDraft(null);
+      setSelected(null);
       await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not update the production order.');
+      setDialogError(err instanceof Error ? err.message : 'Could not save the production order.');
     } finally {
       setSaving(false);
     }
@@ -104,7 +203,8 @@ export default function ProductionOrdersPage() {
     setError('');
     try {
       await deleteProductionOrder(order.id);
-      if (editing?.id === order.id) setEditing(null);
+      if (draft?.id === order.id) setDraft(null);
+      if (selected?.id === order.id) setSelected(null);
       await load();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not delete the production order.');
@@ -130,7 +230,7 @@ export default function ProductionOrdersPage() {
   return (
     <div className="order-table-page">
       <ConfirmDialog />
-      {error && <p className="order-table-alert" role="alert">{error}</p>}
+      {/* {error && <p className="order-table-alert" role="alert">{error}</p>} */}
 
       <div className="order-table-block">
         <div className="panel-header">
@@ -151,10 +251,11 @@ export default function ProductionOrdersPage() {
               className="order-header-select"
               aria-label="Status"
               value={status}
-              onChange={event => { setStatus(event.target.value); setTableFirst(0); }}
+              onChange={event => { setStatus(event.target.value); setTableFirst(0); setSelected(null); }}
             >
               {STATUSES.map(item => <option key={item || 'all'} value={item}>{item || 'All statuses'}</option>)}
             </select>
+            <Button type="button" label="Add" icon="pi pi-plus" size="small" severity="secondary" onClick={openAdd} />
           </div>
         </div>
         <div className="panel-table-wrap">
@@ -163,6 +264,9 @@ export default function ProductionOrdersPage() {
             loading={loading}
             className="compact-table master-data-table"
             dataKey="id"
+            selection={selected}
+            onSelectionChange={event => setSelected(event.value as ProductionOrder)}
+            selectionMode="single"
             paginator
             first={tableFirst}
             rows={tableRows}
@@ -178,7 +282,7 @@ export default function ProductionOrdersPage() {
           >
             <Column header="#" headerClassName="col-index" bodyClassName="col-index" body={(_, options) => tableFirst + (options.rowIndex ?? 0) + 1} />
             <Column field="sequenceNumber" header="Sequence" />
-            <Column header="Status" body={(row: ProductionOrder) => <span className={row.status === 'Planning' ? 'badge-auto' : 'badge-pk'}>{row.status}</span>} />
+            {/* <Column field="rollingScheduleSequence" header="Rolling schedule" /> */}
             <Column field="productionOrderNo" header="PO" />
             <Column field="plannedTonnage" header="Target tons" />
             <Column field="so" header="SO" />
@@ -194,13 +298,14 @@ export default function ProductionOrdersPage() {
             <Column field="billetDescription" header="Billet description" />
             <Column field="standard" header="Standard" />
             <Column field="specialInstruction" header="Special instruction" />
+            <Column header="Status" body={(row: ProductionOrder) => <span className={row.status === 'Planning' ? 'badge-auto' : 'badge-pk'}>{row.status}</span>} />
             <Column
               header="Actions"
               headerClassName="col-actions"
               bodyClassName="col-actions"
               body={(row: ProductionOrder) => row.status === 'Planning' ? (
                 <>
-                  <button type="button" className="icon-action edit" aria-label={`Edit ${row.productionOrderNo}`} onClick={() => setEditing(row)}>
+                  <button type="button" className="icon-action edit" aria-label={`Edit ${row.productionOrderNo}`} onClick={() => { setSelected(row); setError(''); setDialogError(''); setDraft(draftFrom(row)); }}>
                     <i className="pi pi-pen-to-square" />
                   </button>
                   <button type="button" className="icon-action delete" aria-label={`Delete ${row.productionOrderNo}`} onClick={() => askRemove(row)}>
@@ -215,33 +320,38 @@ export default function ProductionOrdersPage() {
       </div>
 
       <Dialog
-        header={editing ? `Edit ${editing.productionOrderNo}` : 'Edit production order'}
-        visible={editing != null}
-        onHide={() => { if (!saving) setEditing(null); }}
+        header={draft?.id == null ? 'Production schedule' : `Edit ${draft.productionOrderNo}`}
+        visible={draft != null}
+        onHide={() => { if (!saving) { setDraft(null); setDialogError(''); } }}
         modal
         draggable={false}
         className="app-dialog order-dialog"
         footer={
           <div>
-            <Button type="button" label="Cancel" severity="secondary" outlined disabled={saving} onClick={() => setEditing(null)} />
-            <Button type="button" label="Save" loading={saving} onClick={() => { const form = document.getElementById('edit-production-order'); if (form instanceof HTMLFormElement) form.requestSubmit(); }} />
+            <Button type="button" label="Cancel" severity="secondary" outlined disabled={saving} onClick={() => { setDraft(null); setDialogError(''); }} />
+            <Button type="button" label="Save" loading={saving} onClick={() => { const form = document.getElementById('production-schedule-form'); if (form instanceof HTMLFormElement) form.requestSubmit(); }} />
           </div>
         }
       >
-        {editing && (
-          <form id="edit-production-order" className="dialog-form" onSubmit={save}>
-            {error && <p className="p-error dialog-error" role="alert">{error}</p>}
-            <NumberField label="Target tons" required value={editing.plannedTonnage} onChange={value => setEditing({ ...editing, plannedTonnage: value ?? 0 })} placeholder="0" />
-            <TextChoice label="Family" required value={editing.family} options={lookups.families} onChange={value => setEditing({ ...editing, family: value })} placeholder="Select family" />
-            <TextChoice label="Size" required value={editing.size} options={lookups.sizes} onChange={value => setEditing({ ...editing, size: value })} placeholder="Select size" />
-            <NumberField label="Cut length" required value={editing.cutLength} onChange={value => setEditing({ ...editing, cutLength: value ?? 0 })} placeholder="0" />
-            <TextChoice label="Output grade" value={editing.productGrade ?? ''} options={lookups.grades} onChange={value => setEditing({ ...editing, productGrade: value })} placeholder="Select grade" />
-            <TextChoice label="Material code" value={editing.materialCode ?? ''} options={lookups.materialCodes} onChange={value => setEditing({ ...editing, materialCode: value })} placeholder="Select material code" />
-            <NumberField label="WPM" value={editing.wpm} onChange={value => setEditing({ ...editing, wpm: value })} placeholder="Optional" />
-            <TextChoice label="Roll mode" value={editing.rollMode ?? ''} options={lookups.rollModes} onChange={value => setEditing({ ...editing, rollMode: value })} placeholder="Select roll mode" />
-            <TextChoice label="Billet code" value={editing.billetCode ?? ''} options={lookups.billetCodes} onChange={value => setEditing({ ...editing, billetCode: value })} placeholder="Select billet code" />
-            <TextChoice label="Standard" value={editing.standard ?? ''} options={lookups.standards} onChange={value => setEditing({ ...editing, standard: value })} placeholder="Select standard" />
-            <TextField label="Special instruction" value={editing.specialInstruction ?? ''} onChange={value => setEditing({ ...editing, specialInstruction: value })} placeholder="Optional" />
+        {draft && (
+          <form id="production-schedule-form" className="dialog-form" onSubmit={save}>
+            {dialogError && <p className="p-error dialog-error" role="alert">{dialogError}</p>}
+            <TextField label="PO number" required={draft.id != null || draft.actionFlag === 'C'} value={draft.productionOrderNo} onChange={value => setDraft({ ...draft, productionOrderNo: value })} placeholder="PO number" />
+            <TextChoice label="Sales order" required value={draft.salesOrderNo} options={lookups.salesOrderNos} onChange={value => setDraft({ ...draft, salesOrderNo: value })} placeholder="Select sales order" />
+            <NumberField label="Line item" required value={draft.lineItemNo} onChange={value => setDraft({ ...draft, lineItemNo: value ?? 0 })} placeholder="10" />
+            <TextChoice label="Customer" value={draft.customer} options={lookups.customers} onChange={value => setDraft({ ...draft, customer: value })} placeholder="Select customer" />
+            <TextChoice label="Family" required value={draft.family} options={lookups.families} onChange={value => setDraft({ ...draft, family: value })} placeholder="Select family" />
+            <TextChoice label="Grade" value={draft.grade} options={lookups.grades} onChange={value => setDraft({ ...draft, grade: value })} placeholder="Select grade" />
+            <TextChoice label="Size" required value={draft.size} options={lookups.sizes} onChange={value => setDraft({ ...draft, size: value })} placeholder="Select size" />
+            <NumberField label="Tons" required value={draft.tons} onChange={value => setDraft({ ...draft, tons: value ?? 0 })} placeholder="0" />
+            <NumberField label="Cut length" required value={draft.cutLength} onChange={value => setDraft({ ...draft, cutLength: value ?? 0 })} placeholder="0" />
+            <TextChoice label="Material code" value={draft.materialCode} options={lookups.materialCodes} onChange={value => setDraft({ ...draft, materialCode: value })} placeholder="Select material code" />
+            <NumberField label="WPM" value={draft.wpm} onChange={value => setDraft({ ...draft, wpm: value })} placeholder="Optional" />
+            <TextChoice label="Roll mode" value={draft.rollMode} options={lookups.rollModes} onChange={value => setDraft({ ...draft, rollMode: value })} placeholder="Select roll mode" />
+            <TextChoice label="Billet code" value={draft.billetCode} options={lookups.billetCodes} onChange={value => setDraft({ ...draft, billetCode: value })} placeholder="Select billet code" />
+            <TextChoice label="Standard" value={draft.standard} options={lookups.standards} onChange={value => setDraft({ ...draft, standard: value })} placeholder="Select standard" />
+            <TextField label="Special instruction" value={draft.specialInstruction} onChange={value => setDraft({ ...draft, specialInstruction: value })} placeholder="Optional" />
+            {draft.id == null && <ActionChoice value={draft.actionFlag} onChange={value => setDraft({ ...draft, actionFlag: value })} />}
           </form>
         )}
       </Dialog>

@@ -94,7 +94,7 @@ export default function MastersPage() {
   return (
     <div className="order-table-page">
       <ConfirmDialog />
-      {error && <p className="order-table-alert" role="alert">{error}</p>}
+      {/* {error && <p className="order-table-alert" role="alert">{error}</p>} */}
       <Dialog
         header={editing?.id ? `Edit ${selected.label}` : `Add ${selected.label}`}
         visible={open}

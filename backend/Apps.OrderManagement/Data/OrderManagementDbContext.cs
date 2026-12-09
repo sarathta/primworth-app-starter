@@ -19,6 +19,9 @@ public sealed class OrderManagementDbContext : DbContext
     public DbSet<Size> Sizes => Set<Size>();
     public DbSet<RollMode> RollModes => Set<RollMode>();
     public DbSet<ProductFamilyMaster> ProductFamilyMasters => Set<ProductFamilyMaster>();
+    public DbSet<RollingSchedule> RollingSchedules => Set<RollingSchedule>();
+    public DbSet<RollingOrder> RollingOrders => Set<RollingOrder>();
+    public DbSet<RollingScheduleRule> RollingScheduleRules => Set<RollingScheduleRule>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -50,6 +53,29 @@ public sealed class OrderManagementDbContext : DbContext
             entity.HasOne(e => e.ProductFamily).WithMany().HasForeignKey(e => e.ProductFamilyId).OnDelete(DeleteBehavior.Restrict);
             entity.HasOne(e => e.ResolvedBillet).WithMany().HasForeignKey(e => e.BilletCodeId).OnDelete(DeleteBehavior.Restrict);
             entity.HasOne(e => e.BilletType).WithMany().HasForeignKey(e => e.BilletTypeId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(e => e.RollingSchedule).WithMany(e => e.ProductionOrders).HasForeignKey(e => e.RollingScheduleId).OnDelete(DeleteBehavior.SetNull);
+        });
+
+        modelBuilder.Entity<RollingSchedule>(entity =>
+        {
+            entity.ToTable("rolling_schedules");
+            entity.HasOne(e => e.BilletType).WithMany().HasForeignKey(e => e.BilletTypeId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<RollingScheduleRule>(entity =>
+        {
+            entity.ToTable("rolling_schedule_rules");
+            entity.Property(e => e.Content).HasColumnType("jsonb");
+            entity.HasIndex(e => e.Key).IsUnique();
+            entity.Property(e => e.UpdatedAt).HasDefaultValueSql("now()");
+        });
+
+        modelBuilder.Entity<RollingOrder>(entity =>
+        {
+            entity.ToTable("rolling_orders");
+            entity.HasIndex(e => new { e.RollingScheduleId, e.ProductionOrderId }).IsUnique();
+            entity.HasOne(e => e.RollingSchedule).WithMany(e => e.Orders).HasForeignKey(e => e.RollingScheduleId).OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne(e => e.ProductionOrder).WithMany().HasForeignKey(e => e.ProductionOrderId).OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<Product>(entity =>

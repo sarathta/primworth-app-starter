@@ -29,12 +29,16 @@
     "routes": [
       { "path": "", "component": "OrdersPage" },
       { "path": "production-orders", "component": "ProductionOrdersPage" },
+      { "path": "rolling-schedules", "component": "RollingSchedulesPage" },
+      { "path": "rules", "component": "RollingRulesPage" },
       { "path": "masters", "component": "MastersPage" }
     ],
     "nav": [
       { "label": "Masters", "route_path": "/order-management/masters", "icon": "dataset", "permission_code": "ORDM" },
-      { "label": "Sales orders", "route_path": "/order-management", "icon": "list_alt", "permission_code": "ORDM" },
-      { "label": "Production orders", "route_path": "/order-management/production-orders", "icon": "precision_manufacturing", "permission_code": "ORDM" }
+      { "label": "Sale orders", "route_path": "/order-management", "icon": "list_alt", "permission_code": "ORDM" },
+      { "label": "Production orders", "route_path": "/order-management/production-orders", "icon": "precision_manufacturing", "permission_code": "ORDM" },
+      { "label": "Rolling schedules", "route_path": "/order-management/rolling-schedules", "icon": "view_timeline", "permission_code": "ORDM" },
+      { "label": "Rules", "route_path": "/order-management/rules", "icon": "account_tree", "permission_code": "ORDM" }
     ]
   }
 }

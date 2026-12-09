@@ -58,6 +58,7 @@ export interface ProductionOrder {
   productionOrderNo: string;
   plannedTonnage: number;
   so: string;
+  customer: string | null;
   lineItemNo: number;
   materialCode: string | null;
   family: string;
@@ -77,10 +78,15 @@ export interface ProductionOrder {
   startTime: string | null;
   endTime: string | null;
   rollingScheduleId: number | null;
+  rollingScheduleSequence: number | null;
 }
 
 export interface ProductionOrderUpdate {
   plannedTonnage: number;
+  productionOrderNo?: string | null;
+  salesOrderNo?: string | null;
+  lineItemNo?: number | null;
+  customer?: string | null;
   materialCode?: string | null;
   family: string;
   productGrade?: string | null;
@@ -206,6 +212,14 @@ export function getProductionOrders(status: string, family: string, page: number
   return fetch(`${BASE_URL}/api/production-orders?${params}`, { headers: headers(false) }).then(res => read<Page<ProductionOrder>>(res));
 }
 
+export function createProductionOrder(body: SalesOrderInput & { productionOrderNo?: string }) {
+  return fetch(`${BASE_URL}/api/production-orders`, {
+    method: 'POST',
+    headers: headers(true),
+    body: JSON.stringify(body),
+  }).then(res => read<RowResult>(res));
+}
+
 export function updateProductionOrder(id: number, body: ProductionOrderUpdate) {
   return fetch(`${BASE_URL}/api/production-orders/${id}`, {
     method: 'PUT',
@@ -219,4 +233,64 @@ export function deleteProductionOrder(id: number) {
     method: 'DELETE',
     headers: headers(false),
   }).then(res => read<{ success: boolean; message: string }>(res));
+}
+
+export interface RollingOrderLine {
+  productionOrderNo: string;
+  salesOrderNo: string;
+  lineItemNo: number;
+  plannedTonnage: number;
+}
+
+export interface RollingSchedule {
+  id: number;
+  sequenceNumber: number;
+  family: string;
+  billetType: string | null;
+  billetGrade: string | null;
+  tonnage: number;
+  plannedBilletCount: number;
+  noOfPo: number;
+  status: string;
+  statusCode: number;
+  startTime: string | null;
+  endTime: string | null;
+  orders: RollingOrderLine[];
+}
+
+export interface RollingRebuildResult {
+  joined: number;
+  created: number;
+}
+
+export function getRollingSchedules(status: string, family: string, page: number, pageSize: number) {
+  const params = new URLSearchParams({ page: String(page), pageSize: String(pageSize) });
+  if (status) params.set('status', status);
+  if (family) params.set('family', family);
+  return fetch(`${BASE_URL}/api/rolling-schedules?${params}`, { headers: headers(false) }).then(res => read<Page<RollingSchedule>>(res));
+}
+
+export interface RollingRuleDocument {
+  key: string;
+  name: string;
+  content: { nodes: unknown[]; edges: unknown[] };
+}
+
+export function getRollingRule() {
+  return fetch(`${BASE_URL}/api/rolling-schedule-rules`, { headers: headers(false) }).then(res => read<RollingRuleDocument>(res));
+}
+
+export function saveRollingRule(content: { nodes: unknown[]; edges: unknown[] }) {
+  return fetch(`${BASE_URL}/api/rolling-schedule-rules`, {
+    method: 'PUT',
+    headers: headers(true),
+    body: JSON.stringify({ content }),
+  }).then(res => read<RollingRuleDocument>(res));
+}
+
+export function rebuildRollingSchedules() {
+  return fetch(`${BASE_URL}/api/rolling-schedules/rebuild`, {
+    method: 'POST',
+    headers: headers(false),
+  }).then(res => read<RollingRebuildResult>(res));
 }

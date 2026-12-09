@@ -100,7 +100,7 @@ export default function OrdersPage() {
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    if (!draft.salesOrderNo.trim()) { setDialogError('Sales order is required.'); return; }
+    if (!draft.salesOrderNo.trim()) { setDialogError('Sale order is required.'); return; }
     if (!draft.family.trim()) { setDialogError('Family is required.'); return; }
     if (!draft.size.trim()) { setDialogError('Size is required.'); return; }
     if (!(Number(draft.cutLength) > 0)) { setDialogError('Cut length is required.'); return; }
@@ -171,10 +171,10 @@ export default function OrdersPage() {
 
   return (
     <div className="order-table-page">
-      {error && <p className="order-table-alert" role="alert">{error}</p>}
+      {/* {error && <p className="order-table-alert" role="alert">{error}</p>} */}
 
       <Dialog
-        header="Sales order"
+        header="Sale order"
         visible={receiveOpen}
         onHide={closeReceive}
         modal
@@ -189,7 +189,7 @@ export default function OrdersPage() {
       >
         <form id="receive-sales-order" className="dialog-form" onSubmit={submit}>
           {dialogError && <p className="p-error dialog-error" role="alert">{dialogError}</p>}
-          <TextChoice label="Sales order" required value={draft.salesOrderNo} options={lookups.salesOrderNos} onChange={value => setDraft({ ...draft, salesOrderNo: value })} placeholder="Select sales order" />
+          <TextChoice label="Sale order" required value={draft.salesOrderNo} options={lookups.salesOrderNos} onChange={value => setDraft({ ...draft, salesOrderNo: value })} placeholder="Select sales order" />
           <NumberField label="Line item" required value={draft.lineItemNo} onChange={value => setDraft({ ...draft, lineItemNo: value ?? 0 })} placeholder="10" />
           <TextChoice label="Customer" value={draft.customer ?? ''} options={lookups.customers} onChange={value => setDraft({ ...draft, customer: value })} placeholder="Select customer" />
           <TextChoice label="Family" required value={draft.family} options={lookups.families} onChange={value => setDraft({ ...draft, family: value })} placeholder="Select family" />
@@ -210,7 +210,7 @@ export default function OrdersPage() {
       <div className="order-table-block">
         <div className="panel-header">
           <div className="panel-title">
-            <h2>Sales orders</h2>
+            <h2>Sale orders</h2>
             <span className="search-box">
               <i className="pi pi-search" />
               <input

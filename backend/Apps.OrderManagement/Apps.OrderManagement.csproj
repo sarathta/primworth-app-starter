@@ -11,6 +11,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="GoRules.ZenEngine" Version="2.1.9" />
     <ProjectReference Include="..\Platform.Sdk\Platform.Sdk.csproj" />
     <PackageReference Include="ClosedXML" Version="0.104.2" />
     <PackageReference Include="Dapper" Version="2.1.66" />

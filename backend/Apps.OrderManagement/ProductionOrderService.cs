@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Primworth_API.OrderManagement.Data;
+using Primworth_API.OrderManagement.Rolling;
 
 namespace Primworth_API.OrderManagement;
 
@@ -7,11 +8,13 @@ public sealed class ProductionOrderService
 {
     private readonly OrderManagementDbContext _db;
     private readonly SalesOrderIntakeService _intake;
+    private readonly IRollingScheduleEngine _rolling;
 
-    public ProductionOrderService(OrderManagementDbContext db, SalesOrderIntakeService intake)
+    public ProductionOrderService(OrderManagementDbContext db, SalesOrderIntakeService intake, IRollingScheduleEngine rolling)
     {
         _db = db;
         _intake = intake;
+        _rolling = rolling;
     }
 
     public async Task<OrderLookups> LookupsAsync(CancellationToken cancellationToken)
@@ -118,6 +121,7 @@ public sealed class ProductionOrderService
                 ProductionOrderNo = p.ProductionOrderNo,
                 PlannedTonnage = p.PlannedTonnage,
                 So = p.So,
+                Customer = p.SalesOrderLine.SalesOrder.Customer,
                 LineItemNo = p.LineItemNo,
                 MaterialCode = p.MaterialCode,
                 Family = p.Family,
@@ -137,6 +141,7 @@ public sealed class ProductionOrderService
                 StartTime = p.StartTime,
                 EndTime = p.EndTime,
                 RollingScheduleId = p.RollingScheduleId,
+                RollingScheduleSequence = p.RollingSchedule != null ? p.RollingSchedule.SequenceNumber : null,
             })
             .ToListAsync(cancellationToken);
         foreach (var item in rows) item.Status = StatusName(item.StatusCode);
@@ -155,6 +160,7 @@ public sealed class ProductionOrderService
                 ProductionOrderNo = p.ProductionOrderNo,
                 PlannedTonnage = p.PlannedTonnage,
                 So = p.So,
+                Customer = p.SalesOrderLine.SalesOrder.Customer,
                 LineItemNo = p.LineItemNo,
                 MaterialCode = p.MaterialCode,
                 Family = p.Family,
@@ -174,21 +180,36 @@ public sealed class ProductionOrderService
                 StartTime = p.StartTime,
                 EndTime = p.EndTime,
                 RollingScheduleId = p.RollingScheduleId,
+                RollingScheduleSequence = p.RollingSchedule != null ? p.RollingSchedule.SequenceNumber : null,
             })
             .FirstOrDefaultAsync(cancellationToken);
         if (order != null) order.Status = StatusName(order.StatusCode);
         return order;
     }
 
+    public Task<List<SalesOrderRowResult>> ReceiveAsync(SalesOrderRow row, CancellationToken cancellationToken)
+        => _intake.ProcessAsync([(row, null)], cancellationToken);
+
     public async Task<(ProductionOrderView? Order, string? FieldError, bool Missing)> UpdateAsync(long id, ProductionOrderUpdate update, CancellationToken cancellationToken)
     {
         var missing = SalesOrderIntakeService.RequiredUpdateField(update);
         if (missing != null) return (null, missing, false);
-        var order = await _db.ProductionOrders.FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
+        var order = await _db.ProductionOrders
+            .Include(p => p.SalesOrderLine)
+            .ThenInclude(l => l.SalesOrder)
+            .FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
         if (order == null) return (null, null, true);
         if (order.Status != (int)ProductionOrderStatus.Planning) return (null, "status", false);
+        var placement = await PlaceLineAsync(order, update, cancellationToken);
+        if (placement != null) return (null, placement, false);
+        var numberError = await ApplyProductionOrderNoAsync(order, update.ProductionOrderNo, cancellationToken);
+        if (numberError != null) return (null, numberError, false);
+        var previousTonnage = order.PlannedTonnage;
+        var previousBillets = order.PlannedBilletCount ?? 0;
         await _intake.ApplyPlanningAsync(order, update, cancellationToken);
+        CopyLine(order);
         await _db.SaveChangesAsync(cancellationToken);
+        await _rolling.Assign(order.Id, previousTonnage, previousBillets, allowCreate: false, cancellationToken);
         return (await GetAsync(id, cancellationToken), null, false);
     }
 
@@ -197,9 +218,88 @@ public sealed class ProductionOrderService
         var order = await _db.ProductionOrders.FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
         if (order == null) return (false, true, null);
         if (order.Status != (int)ProductionOrderStatus.Planning) return (false, false, "status");
+        await _rolling.Unassign(order.Id, cancellationToken);
         _db.ProductionOrders.Remove(order);
         await _db.SaveChangesAsync(cancellationToken);
         return (true, false, null);
+    }
+
+    private async Task<string?> PlaceLineAsync(ProductionOrder order, ProductionOrderUpdate update, CancellationToken cancellationToken)
+    {
+        var line = order.SalesOrderLine;
+        var sales = line.SalesOrder;
+        var targetNo = string.IsNullOrWhiteSpace(update.SalesOrderNo) ? sales.SalesOrderNo : update.SalesOrderNo.Trim();
+        var targetLine = update.LineItemNo ?? line.LineItemNo;
+        var target = sales;
+        if (!string.Equals(targetNo, sales.SalesOrderNo, StringComparison.Ordinal))
+        {
+            var existing = await _db.SalesOrders.FirstOrDefaultAsync(item => item.SalesOrderNo == targetNo, cancellationToken);
+            if (existing == null)
+            {
+                var siblings = await _db.SalesOrderLines.CountAsync(item => item.SalesOrderId == sales.Id, cancellationToken);
+                if (siblings <= 1)
+                    sales.SalesOrderNo = targetNo;
+                else
+                {
+                    target = new SalesOrder { SalesOrderNo = targetNo, CreatedAt = DateTimeOffset.UtcNow, Customer = sales.Customer };
+                    _db.SalesOrders.Add(target);
+                    line.SalesOrder = target;
+                }
+            }
+            else
+            {
+                target = existing;
+                line.SalesOrder = existing;
+            }
+        }
+
+        if (update.Customer != null)
+            target.Customer = string.IsNullOrWhiteSpace(update.Customer) ? null : update.Customer.Trim();
+
+        if (target.Id != 0)
+        {
+            var clash = await _db.SalesOrderLines.AnyAsync(
+                item => item.SalesOrderId == target.Id && item.LineItemNo == targetLine && item.Id != line.Id,
+                cancellationToken);
+            if (clash) return "Line item is already used on this sales order.";
+        }
+
+        line.LineItemNo = targetLine;
+        order.So = targetNo;
+        order.LineItemNo = targetLine;
+        return null;
+    }
+
+    private async Task<string?> ApplyProductionOrderNoAsync(ProductionOrder order, string? productionOrderNo, CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(productionOrderNo)) return null;
+        var number = productionOrderNo.Trim();
+        if (string.Equals(number, order.ProductionOrderNo, StringComparison.Ordinal)) return null;
+        var taken = await _db.ProductionOrders.AnyAsync(item => item.ProductionOrderNo == number && item.Id != order.Id, cancellationToken);
+        return taken ? "PO number is already used." : SetNumber(order, number);
+    }
+
+    private static string? SetNumber(ProductionOrder order, string number)
+    {
+        order.ProductionOrderNo = number;
+        return null;
+    }
+
+    private static void CopyLine(ProductionOrder order)
+    {
+        var line = order.SalesOrderLine;
+        line.MaterialCode = order.MaterialCode;
+        line.Family = order.Family;
+        line.Grade = order.ProductGrade;
+        line.Size = order.Size;
+        line.Wpm = order.Wpm;
+        line.RollMode = order.RollMode;
+        line.CutLength = order.CutLength;
+        line.Tons = order.PlannedTonnage;
+        line.Standard = order.Standard;
+        line.SpecialInstruction = order.SpecialInstruction;
+        line.BilletCode = order.BilletCode;
+        line.LineItemNo = order.LineItemNo;
     }
 
     private static List<string> Distinct(IEnumerable<string?> values)

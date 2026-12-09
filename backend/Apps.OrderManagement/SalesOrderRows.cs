@@ -26,6 +26,7 @@ public sealed class SalesOrderRow
     public string? BilletCode { get; set; }
     public string? ProductId { get; set; }
     public string? ActionFlag { get; set; }
+    public string? ProductionOrderNo { get; set; }
 }
 
 public sealed class SalesOrderRowResult
@@ -64,6 +65,7 @@ public sealed class ProductionOrderView
     public string ProductionOrderNo { get; set; } = "";
     public decimal PlannedTonnage { get; set; }
     public string So { get; set; } = "";
+    public string? Customer { get; set; }
     public int LineItemNo { get; set; }
     public string? MaterialCode { get; set; }
     public string Family { get; set; } = "";
@@ -83,11 +85,47 @@ public sealed class ProductionOrderView
     public DateTimeOffset? StartTime { get; set; }
     public DateTimeOffset? EndTime { get; set; }
     public long? RollingScheduleId { get; set; }
+    public int? RollingScheduleSequence { get; set; }
+}
+
+public sealed class RollingScheduleOrderView
+{
+    public string ProductionOrderNo { get; set; } = "";
+    public string SalesOrderNo { get; set; } = "";
+    public int LineItemNo { get; set; }
+    public decimal PlannedTonnage { get; set; }
+}
+
+public sealed class RollingScheduleView
+{
+    public long Id { get; set; }
+    public int SequenceNumber { get; set; }
+    public string Family { get; set; } = "";
+    public string? BilletType { get; set; }
+    public string? BilletGrade { get; set; }
+    public decimal Tonnage { get; set; }
+    public int PlannedBilletCount { get; set; }
+    public int NoOfPo { get; set; }
+    public string Status { get; set; } = "";
+    public int StatusCode { get; set; }
+    public DateTimeOffset? StartTime { get; set; }
+    public DateTimeOffset? EndTime { get; set; }
+    public List<RollingScheduleOrderView> Orders { get; set; } = new();
+}
+
+public sealed class RollingRebuildResult
+{
+    public int Joined { get; set; }
+    public int Created { get; set; }
 }
 
 public sealed class ProductionOrderUpdate
 {
     public decimal? PlannedTonnage { get; set; }
+    public string? ProductionOrderNo { get; set; }
+    public string? SalesOrderNo { get; set; }
+    public int? LineItemNo { get; set; }
+    public string? Customer { get; set; }
     public string? MaterialCode { get; set; }
     public string? Family { get; set; }
     public string? ProductGrade { get; set; }

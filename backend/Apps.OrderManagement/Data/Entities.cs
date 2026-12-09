@@ -81,10 +81,51 @@ public sealed class ProductionOrder
     public int? PlannedBars { get; set; }
     public int? PlannedBundles { get; set; }
     public int? PlannedBilletCount { get; set; }
+    public int? ScheduleBilletCount { get; set; }
     public DateTimeOffset? StartTime { get; set; }
     public DateTimeOffset? EndTime { get; set; }
     public DateTimeOffset ScheduleDate { get; set; }
     public long? RollingScheduleId { get; set; }
+    public RollingSchedule? RollingSchedule { get; set; }
+}
+
+public sealed class RollingSchedule
+{
+    public long Id { get; set; }
+    public int SequenceNumber { get; set; }
+    public string Family { get; set; } = "";
+    public long? BilletTypeId { get; set; }
+    public BilletType? BilletType { get; set; }
+    public string? BilletGrade { get; set; }
+    public int Status { get; set; }
+    public DateTimeOffset? StartTime { get; set; }
+    public DateTimeOffset? EndTime { get; set; }
+    public decimal Tonnage { get; set; }
+    public int PlannedBilletCount { get; set; }
+    public int ScheduleBilletCount { get; set; }
+    public int NoOfPo { get; set; }
+    public long? RecipeId { get; set; }
+    public List<RollingOrder> Orders { get; set; } = new();
+    public List<ProductionOrder> ProductionOrders { get; set; } = new();
+}
+
+public sealed class RollingScheduleRule
+{
+    public long Id { get; set; }
+    public string Key { get; set; } = "rolling-schedule";
+    public string Name { get; set; } = "Rolling schedule";
+    public string Content { get; set; } = "";
+    public DateTimeOffset UpdatedAt { get; set; }
+}
+
+public sealed class RollingOrder
+{
+    public long Id { get; set; }
+    public long RollingScheduleId { get; set; }
+    public RollingSchedule RollingSchedule { get; set; } = null!;
+    public long ProductionOrderId { get; set; }
+    public ProductionOrder ProductionOrder { get; set; } = null!;
+    public int Status { get; set; }
 }
 
 public sealed class ProductFamilyMaster
