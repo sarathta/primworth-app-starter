@@ -62,6 +62,7 @@ public sealed class OrderManagementDbContext : DbContext
             entity.ToTable("rolling_schedules");
             entity.Property(e => e.BdmSetupSpeed).HasDefaultValue(0m);
             entity.Property(e => e.TmSetupSpeed).HasDefaultValue(0m);
+            entity.HasOne(e => e.Product).WithMany().HasForeignKey(e => e.ProductId).OnDelete(DeleteBehavior.Restrict);
             entity.HasOne(e => e.BilletType).WithMany().HasForeignKey(e => e.BilletTypeId).OnDelete(DeleteBehavior.Restrict);
             entity.HasOne(e => e.Recipe).WithMany(e => e.RollingSchedules).HasForeignKey(e => e.RecipeId).OnDelete(DeleteBehavior.SetNull);
         });

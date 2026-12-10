@@ -94,6 +94,8 @@ public sealed class RollingSchedule
     public long Id { get; set; }
     public int SequenceNumber { get; set; }
     public string Family { get; set; } = "";
+    public long? ProductId { get; set; }
+    public Product? Product { get; set; }
     public long? BilletTypeId { get; set; }
     public BilletType? BilletType { get; set; }
     public string? BilletGrade { get; set; }

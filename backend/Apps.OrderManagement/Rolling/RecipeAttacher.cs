@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using Npgsql;
 using Primworth_API.OrderManagement.Data;
 
 namespace Primworth_API.OrderManagement.Rolling;
@@ -24,33 +23,34 @@ public sealed class RecipeAttacher : IRecipeAttacher
         var family = await _db.ProductFamilyMasters
             .FirstOrDefaultAsync(row => row.Name == schedule.Family, cancellationToken);
         var recipe = await FindAsync(family?.Id, schedule.BilletGrade, schedule.Family, cancellationToken);
-        if (recipe == null)
-        {
-            var now = DateTimeOffset.UtcNow;
-            recipe = new Recipe
-            {
-                Name = family?.Name ?? schedule.Family,
-                ProductFamilyId = family?.Id,
-                BilletTypeId = schedule.BilletTypeId,
-                BilletGrade = schedule.BilletGrade,
-                BdmSetupSpeed = 0,
-                TmSetupSpeed = 0,
-                IsActive = true,
-                CreatedAt = now,
-                UpdatedAt = now,
-            };
-            _db.Recipes.Add(recipe);
-            try
-            {
-                await _db.SaveChangesAsync(cancellationToken);
-            }
-            catch (DbUpdateException ex) when (IsUniqueViolation(ex))
-            {
-                _db.Entry(recipe).State = EntityState.Detached;
-                recipe = await FindAsync(family?.Id, schedule.BilletGrade, schedule.Family, cancellationToken);
-                if (recipe == null) throw;
-            }
-        }
+        if (recipe == null) return;
+        // if (recipe == null)
+        // {
+        //     var now = DateTimeOffset.UtcNow;
+        //     recipe = new Recipe
+        //     {
+        //         Name = family?.Name ?? schedule.Family,
+        //         ProductFamilyId = family?.Id,
+        //         BilletTypeId = schedule.BilletTypeId,
+        //         BilletGrade = schedule.BilletGrade,
+        //         BdmSetupSpeed = 0,
+        //         TmSetupSpeed = 0,
+        //         IsActive = true,
+        //         CreatedAt = now,
+        //         UpdatedAt = now,
+        //     };
+        //     _db.Recipes.Add(recipe);
+        //     try
+        //     {
+        //         await _db.SaveChangesAsync(cancellationToken);
+        //     }
+        //     catch (DbUpdateException ex) when (IsUniqueViolation(ex))
+        //     {
+        //         _db.Entry(recipe).State = EntityState.Detached;
+        //         recipe = await FindAsync(family?.Id, schedule.BilletGrade, schedule.Family, cancellationToken);
+        //         if (recipe == null) throw;
+        //     }
+        // }
 
         schedule.Recipe = recipe;
         schedule.RecipeId = recipe.Id;
@@ -61,12 +61,9 @@ public sealed class RecipeAttacher : IRecipeAttacher
 
     private Task<Recipe?> FindAsync(long? productFamilyId, string? billetGrade, string familyName, CancellationToken cancellationToken)
     {
-        var query = _db.Recipes.Where(row => row.ProductFamilyId == productFamilyId && row.BilletGrade == billetGrade);
+        var query = _db.Recipes.Where(row => row.IsActive && row.ProductFamilyId == productFamilyId && row.BilletGrade == billetGrade);
         if (productFamilyId == null)
             query = query.Where(row => row.Name == familyName);
-        return query.OrderByDescending(row => row.IsActive).ThenBy(row => row.Id).FirstOrDefaultAsync(cancellationToken);
+        return query.OrderBy(row => row.Id).FirstOrDefaultAsync(cancellationToken);
     }
-
-    private static bool IsUniqueViolation(DbUpdateException exception)
-        => exception.InnerException is PostgresException postgres && postgres.SqlState == PostgresErrorCodes.UniqueViolation;
 }

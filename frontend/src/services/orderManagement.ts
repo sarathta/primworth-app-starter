@@ -246,10 +246,14 @@ export interface RollingSchedule {
   id: number;
   sequenceNumber: number;
   family: string;
+  productId: number | null;
   billetType: string | null;
+  billetTypeId: number | null;
   billetGrade: string | null;
   recipeId: number | null;
   recipeName: string | null;
+  bdmSetupSpeed: number;
+  tmSetupSpeed: number;
   tonnage: number;
   plannedBilletCount: number;
   noOfPo: number;
@@ -295,6 +299,55 @@ export function rebuildRollingSchedules() {
     method: 'POST',
     headers: headers(false),
   }).then(res => read<RollingRebuildResult>(res));
+}
+
+export interface ScheduleProductOption {
+  id: number;
+  name: string;
+  familyId: number;
+  family: string;
+  grade: string | null;
+}
+
+export interface ScheduleRecipeOption {
+  id: number;
+  name: string;
+}
+
+export interface RollingScheduleLookups {
+  products: ScheduleProductOption[];
+  grades: MasterRecord[];
+  billets: MasterRecord[];
+}
+
+export interface RollingScheduleWrite {
+  productId: number;
+  grade?: string | null;
+  billetTypeId?: number | null;
+  recipeId?: number | null;
+  bdmSetupSpeed?: number | null;
+  tmSetupSpeed?: number | null;
+  tonnage?: number | null;
+}
+
+export function getRollingScheduleLookups() {
+  return fetch(`${BASE_URL}/api/rolling-schedules/lookups`, { headers: headers(false) }).then(res => read<RollingScheduleLookups>(res));
+}
+
+export function getRollingScheduleRecipes(productId: number) {
+  return fetch(`${BASE_URL}/api/rolling-schedules/recipes?productId=${productId}`, { headers: headers(false) }).then(res => read<ScheduleRecipeOption[]>(res));
+}
+
+export function saveRollingSchedule(body: RollingScheduleWrite, id?: number) {
+  return fetch(`${BASE_URL}/api/rolling-schedules${id ? `/${id}` : ''}`, {
+    method: id ? 'PUT' : 'POST',
+    headers: headers(true),
+    body: JSON.stringify(body),
+  }).then(res => read<RollingSchedule>(res));
+}
+
+export function deleteRollingSchedule(id: number) {
+  return fetch(`${BASE_URL}/api/rolling-schedules/${id}`, { method: 'DELETE', headers: headers(false) }).then(res => read<{ success: boolean }>(res));
 }
 
 export interface RecipeRow {
