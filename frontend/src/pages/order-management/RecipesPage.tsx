@@ -201,7 +201,7 @@ export default function RecipesPage() {
   return (
     <div className="order-table-page">
       <ConfirmDialog />
-      {error && <p className="order-table-alert" role="alert">{error}</p>}
+      {/* {error && <p className="order-table-alert" role="alert">{error}</p>} */}
       <Dialog
         header={draft?.id ? 'Edit recipe' : 'Add recipe'}
         visible={draft != null}
@@ -351,7 +351,7 @@ export default function RecipesPage() {
             <Column field="billetType" header="Billet type" />
             <Column field="bdmSetupSpeed" header="BDM speed" />
             <Column field="tmSetupSpeed" header="TM speed" />
-            <Column field="rollingScheduleCount" header="Rolling schedules" />
+            {/* <Column field="rollingScheduleCount" header="Rolling schedules" /> */}
             <Column
               header="Actions"
               headerClassName="col-actions"
