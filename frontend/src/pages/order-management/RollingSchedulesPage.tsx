@@ -88,7 +88,7 @@ export default function RollingSchedulesPage() {
     return rows.filter(row => {
       if (family && row.family !== family) return false;
       if (!term) return true;
-      return [row.sequenceNumber, row.status, row.family, row.billetGrade, row.billetType, row.tonnage, row.plannedBilletCount, row.noOfPo]
+      return [row.sequenceNumber, row.status, row.family, row.billetGrade, row.billetType, row.recipeName, row.tonnage, row.plannedBilletCount, row.noOfPo]
         .some(value => value != null && String(value).toLowerCase().includes(term));
     });
   }, [rows, family, search]);
@@ -181,7 +181,7 @@ export default function RollingSchedulesPage() {
             <Column field="family" header="Family" />
             <Column field="billetGrade" header="Billet grade" />
             <Column field="billetType" header="Billet type" />
-            <Column field="recipe" header="Recipe" />
+            <Column field="recipeName" header="Recipe" />
             <Column field="tonnage" header="Tonnage" />
             <Column field="plannedBilletCount" header="Planned billets" />
             <Column field="noOfPo" header="Number of POs" />

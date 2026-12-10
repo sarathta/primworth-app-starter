@@ -69,7 +69,6 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
-await app.Services.MigrateOrderManagementAsync();
 
 app.UseDeveloperExceptionPage();
 app.UseSwagger();

@@ -103,6 +103,8 @@ public sealed class RollingScheduleView
     public string Family { get; set; } = "";
     public string? BilletType { get; set; }
     public string? BilletGrade { get; set; }
+    public long? RecipeId { get; set; }
+    public string? RecipeName { get; set; }
     public decimal Tonnage { get; set; }
     public int PlannedBilletCount { get; set; }
     public int NoOfPo { get; set; }

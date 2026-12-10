@@ -30,6 +30,7 @@
       { "path": "", "component": "OrdersPage" },
       { "path": "production-orders", "component": "ProductionOrdersPage" },
       { "path": "rolling-schedules", "component": "RollingSchedulesPage" },
+      { "path": "recipes", "component": "RecipesPage" },
       { "path": "rules", "component": "RollingRulesPage" },
       { "path": "masters", "component": "MastersPage" }
     ],
@@ -38,6 +39,7 @@
       { "label": "Sale orders", "route_path": "/order-management", "icon": "list_alt", "permission_code": "ORDM" },
       { "label": "Production orders", "route_path": "/order-management/production-orders", "icon": "precision_manufacturing", "permission_code": "ORDM" },
       { "label": "Rolling schedules", "route_path": "/order-management/rolling-schedules", "icon": "view_timeline", "permission_code": "ORDM" },
+      { "label": "Recipes", "route_path": "/order-management/recipes", "icon": "menu_book", "permission_code": "ORDM" },
       { "label": "Rules", "route_path": "/order-management/rules", "icon": "account_tree", "permission_code": "ORDM" }
     ]
   }

@@ -8,11 +8,13 @@ public sealed class RollingScheduleService
 {
     private readonly OrderManagementDbContext _db;
     private readonly IRollingScheduleEngine _rolling;
+    private readonly IRecipeAttacher _recipes;
 
-    public RollingScheduleService(OrderManagementDbContext db, IRollingScheduleEngine rolling)
+    public RollingScheduleService(OrderManagementDbContext db, IRollingScheduleEngine rolling, IRecipeAttacher recipes)
     {
         _db = db;
         _rolling = rolling;
+        _recipes = recipes;
     }
 
     public async Task<PageResult<RollingScheduleView>> SearchAsync(string? status, string? family, int page, int pageSize, CancellationToken cancellationToken)
@@ -40,6 +42,8 @@ public sealed class RollingScheduleService
                 Family = schedule.Family,
                 BilletType = schedule.BilletType != null ? schedule.BilletType.Name : null,
                 BilletGrade = schedule.BilletGrade,
+                RecipeId = schedule.RecipeId,
+                RecipeName = schedule.Recipe != null ? schedule.Recipe.Name : null,
                 Tonnage = schedule.Tonnage,
                 PlannedBilletCount = schedule.PlannedBilletCount,
                 NoOfPo = schedule.NoOfPo,
@@ -77,6 +81,13 @@ public sealed class RollingScheduleService
             if (assignment == RollingAssignment.Joined) result.Joined += 1;
             else if (assignment == RollingAssignment.Created) result.Created += 1;
         }
+
+        var missingRecipes = await _db.RollingSchedules
+            .Where(schedule => schedule.Status <= (int)ProductionOrderStatus.InProgress && schedule.RecipeId == null)
+            .Select(schedule => schedule.Id)
+            .ToListAsync(cancellationToken);
+        foreach (var scheduleId in missingRecipes)
+            await _recipes.Attach(scheduleId, cancellationToken);
         return result;
     }
 }

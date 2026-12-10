@@ -220,6 +220,44 @@
   min-height: 0;
 }
 
+.order-management-root .recipe-table .p-datatable-tbody > tr {
+  cursor: pointer;
+}
+
+.order-dialog .recipe-active {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+
+  span {
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 0.875rem;
+  }
+}
+
+.recipe-detail {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.875rem;
+
+  h3 {
+    margin: 0.6rem 0 0;
+    font-size: 0.8rem;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  .rolling-orders,
+  .rolling-orders__empty {
+    padding-left: 0;
+    margin-left: 0;
+  }
+}
+
 .order-management-root .table-note {
   margin: 0.45rem 0 0;
   font-size: 0.8125rem;

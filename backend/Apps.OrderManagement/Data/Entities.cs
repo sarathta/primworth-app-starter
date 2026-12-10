@@ -104,9 +104,30 @@ public sealed class RollingSchedule
     public int PlannedBilletCount { get; set; }
     public int ScheduleBilletCount { get; set; }
     public int NoOfPo { get; set; }
+    public decimal BdmSetupSpeed { get; set; }
+    public decimal TmSetupSpeed { get; set; }
     public long? RecipeId { get; set; }
+    public Recipe? Recipe { get; set; }
     public List<RollingOrder> Orders { get; set; } = new();
     public List<ProductionOrder> ProductionOrders { get; set; } = new();
+}
+
+public sealed class Recipe
+{
+    public long Id { get; set; }
+    public string Name { get; set; } = "";
+    public string? Description { get; set; }
+    public long? ProductFamilyId { get; set; }
+    public ProductFamilyMaster? ProductFamily { get; set; }
+    public long? BilletTypeId { get; set; }
+    public BilletType? BilletType { get; set; }
+    public string? BilletGrade { get; set; }
+    public decimal BdmSetupSpeed { get; set; }
+    public decimal TmSetupSpeed { get; set; }
+    public bool IsActive { get; set; } = true;
+    public DateTimeOffset CreatedAt { get; set; }
+    public DateTimeOffset UpdatedAt { get; set; }
+    public List<RollingSchedule> RollingSchedules { get; set; } = new();
 }
 
 public sealed class RollingScheduleRule

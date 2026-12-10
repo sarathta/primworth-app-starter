@@ -22,6 +22,7 @@ public sealed class OrderManagementDbContext : DbContext
     public DbSet<RollingSchedule> RollingSchedules => Set<RollingSchedule>();
     public DbSet<RollingOrder> RollingOrders => Set<RollingOrder>();
     public DbSet<RollingScheduleRule> RollingScheduleRules => Set<RollingScheduleRule>();
+    public DbSet<Recipe> Recipes => Set<Recipe>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -59,7 +60,27 @@ public sealed class OrderManagementDbContext : DbContext
         modelBuilder.Entity<RollingSchedule>(entity =>
         {
             entity.ToTable("rolling_schedules");
+            entity.Property(e => e.BdmSetupSpeed).HasDefaultValue(0m);
+            entity.Property(e => e.TmSetupSpeed).HasDefaultValue(0m);
             entity.HasOne(e => e.BilletType).WithMany().HasForeignKey(e => e.BilletTypeId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(e => e.Recipe).WithMany(e => e.RollingSchedules).HasForeignKey(e => e.RecipeId).OnDelete(DeleteBehavior.SetNull);
+        });
+
+        modelBuilder.Entity<Recipe>(entity =>
+        {
+            entity.ToTable("recipes");
+            entity.Property(e => e.Name).IsRequired();
+            entity.Property(e => e.BdmSetupSpeed).HasDefaultValue(0m);
+            entity.Property(e => e.TmSetupSpeed).HasDefaultValue(0m);
+            entity.Property(e => e.IsActive).HasDefaultValue(true);
+            entity.Property(e => e.CreatedAt).HasDefaultValueSql("now()");
+            entity.Property(e => e.UpdatedAt).HasDefaultValueSql("now()");
+            entity.HasOne(e => e.ProductFamily).WithMany().HasForeignKey(e => e.ProductFamilyId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(e => e.BilletType).WithMany().HasForeignKey(e => e.BilletTypeId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasIndex(e => new { e.ProductFamilyId, e.BilletGrade })
+                .IsUnique()
+                .HasFilter("product_family_id IS NOT NULL AND billet_grade IS NOT NULL")
+                .HasDatabaseName("ix_recipes_product_family_id_billet_grade");
         });
 
         modelBuilder.Entity<RollingScheduleRule>(entity =>

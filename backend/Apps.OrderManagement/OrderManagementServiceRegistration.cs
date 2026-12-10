@@ -13,19 +13,14 @@ public static class OrderManagementServiceRegistration
         services.AddDbContext<OrderManagementDbContext>(options =>
             options.UseNpgsql(connection).UseSnakeCaseNamingConvention());
         services.AddSingleton<ZenRuleRunner>();
+        services.AddScoped<IRecipeAttacher, RecipeAttacher>();
         services.AddScoped<IRollingScheduleEngine, RollingScheduleEngine>();
+        services.AddScoped<RecipeService>();
         services.AddScoped<RollingScheduleRuleService>();
         services.AddScoped<SalesOrderIntakeService>();
         services.AddScoped<ProductionOrderService>();
         services.AddScoped<RollingScheduleService>();
         services.AddScoped<OrderMasterService>();
         return services;
-    }
-
-    public static async Task MigrateOrderManagementAsync(this IServiceProvider services)
-    {
-        using var scope = services.CreateScope();
-        var db = scope.ServiceProvider.GetRequiredService<OrderManagementDbContext>();
-        await db.Database.MigrateAsync();
     }
 }

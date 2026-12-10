@@ -248,6 +248,8 @@ export interface RollingSchedule {
   family: string;
   billetType: string | null;
   billetGrade: string | null;
+  recipeId: number | null;
+  recipeName: string | null;
   tonnage: number;
   plannedBilletCount: number;
   noOfPo: number;
@@ -293,4 +295,72 @@ export function rebuildRollingSchedules() {
     method: 'POST',
     headers: headers(false),
   }).then(res => read<RollingRebuildResult>(res));
+}
+
+export interface RecipeRow {
+  id: number;
+  name: string;
+  family: string | null;
+  billetGrade: string | null;
+  billetType: string | null;
+  bdmSetupSpeed: number;
+  tmSetupSpeed: number;
+  isActive: boolean;
+  rollingScheduleCount: number;
+}
+
+export interface RecipeParameter {
+  id: number;
+  name: string;
+  value: string | null;
+}
+
+export interface RecipeDetail extends RecipeRow {
+  description: string | null;
+  productFamilyId: number | null;
+  billetTypeId: number | null;
+  values: RecipeParameter[];
+}
+
+export interface RecipeLookups {
+  families: MasterRecord[];
+  billetTypes: MasterRecord[];
+}
+
+export interface RecipeWrite {
+  name: string;
+  description?: string | null;
+  productFamilyId?: number | null;
+  billetTypeId?: number | null;
+  billetGrade?: string | null;
+  bdmSetupSpeed?: number | null;
+  tmSetupSpeed?: number | null;
+  isActive?: boolean;
+}
+
+export function getRecipes(family: string, billetGrade: string, page: number, pageSize: number) {
+  const params = new URLSearchParams({ page: String(page), pageSize: String(pageSize) });
+  if (family) params.set('family', family);
+  if (billetGrade) params.set('billetGrade', billetGrade);
+  return fetch(`${BASE_URL}/api/recipes?${params}`, { headers: headers(false) }).then(res => read<Page<RecipeRow>>(res));
+}
+
+export function getRecipe(id: number) {
+  return fetch(`${BASE_URL}/api/recipes/${id}`, { headers: headers(false) }).then(res => read<RecipeDetail>(res));
+}
+
+export function getRecipeLookups() {
+  return fetch(`${BASE_URL}/api/recipes/lookups`, { headers: headers(false) }).then(res => read<RecipeLookups>(res));
+}
+
+export function saveRecipe(body: RecipeWrite, id?: number) {
+  return fetch(`${BASE_URL}/api/recipes${id ? `/${id}` : ''}`, {
+    method: id ? 'PUT' : 'POST',
+    headers: headers(true),
+    body: JSON.stringify(body),
+  }).then(res => read<RecipeDetail>(res));
+}
+
+export function deleteRecipe(id: number) {
+  return fetch(`${BASE_URL}/api/recipes/${id}`, { method: 'DELETE', headers: headers(false) }).then(res => read<{ success: boolean }>(res));
 }

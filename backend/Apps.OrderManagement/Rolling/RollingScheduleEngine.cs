@@ -10,11 +10,13 @@ public sealed class RollingScheduleEngine : IRollingScheduleEngine
 
     private readonly OrderManagementDbContext _db;
     private readonly ZenRuleRunner _rules;
+    private readonly IRecipeAttacher _recipes;
 
-    public RollingScheduleEngine(OrderManagementDbContext db, ZenRuleRunner rules)
+    public RollingScheduleEngine(OrderManagementDbContext db, ZenRuleRunner rules, IRecipeAttacher recipes)
     {
         _db = db;
         _rules = rules;
+        _recipes = recipes;
     }
 
     public async Task<RollingAssignment> Assign(long productionOrderId, decimal previousPlannedTonnage, int previousPlannedBilletCount, bool allowCreate, CancellationToken cancellationToken)
@@ -59,6 +61,8 @@ public sealed class RollingScheduleEngine : IRollingScheduleEngine
                 ?? throw new InvalidOperationException($"Rolling schedule rule joined production order {productionOrderId} to missing schedule {decision.ScheduleId}.");
             await JoinAsync(order, schedule, open, previousPlannedTonnage, previousPlannedBilletCount, cancellationToken);
             await _db.SaveChangesAsync(cancellationToken);
+            if (schedule.RecipeId is null)
+                await _recipes.Attach(schedule.Id, cancellationToken);
             return RollingAssignment.Joined;
         }
 
@@ -68,6 +72,7 @@ public sealed class RollingScheduleEngine : IRollingScheduleEngine
                 throw new InvalidOperationException($"Rolling schedule rule created a schedule for production order {productionOrderId} when create is not allowed.");
             Create(order, open);
             await _db.SaveChangesAsync(cancellationToken);
+            await _recipes.Attach(order.RollingScheduleId!.Value, cancellationToken);
             return RollingAssignment.Created;
         }
 
